@@ -61,8 +61,24 @@ def analyze(description):
             body = json.loads(response.read(100001))
         candidate = json.loads(body['choices'][0]['message']['content'])
         return validate_candidate(candidate, description)
-    except (urllib.error.URLError, TimeoutError, socket.timeout, KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        raise RuntimeError('Analysis failed or returned an invalid response. Retry or continue with manual review.') from exc
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401:
+            message = 'OpenAI rejected the API key. Check that the key is correct and active, then restart the app.'
+        elif exc.code == 429:
+            message = 'OpenAI reported a usage limit or insufficient API credits. Check API billing and usage, then retry.'
+        elif exc.code == 403:
+            message = 'OpenAI denied access. Check the API key permissions and project access.'
+        elif exc.code == 404:
+            message = 'OpenAI could not find the configured model. Check the OPENAI_MODEL setting and model access.'
+        elif exc.code >= 500:
+            message = 'The OpenAI service is temporarily unavailable. Try again later.'
+        else:
+            message = f'OpenAI rejected the request (HTTP {exc.code}). Check the model configuration.'
+        raise RuntimeError(message) from exc
+    except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
+        raise RuntimeError('Could not connect to OpenAI or the request timed out. Check your connection and retry.') from exc
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise RuntimeError('OpenAI returned a response the app could not verify. Retry or continue with manual review.') from exc
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
