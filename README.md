@@ -53,7 +53,7 @@ Staff -> browser -> input checks -> AI adapter -> selected AI provider
                         -> staff edits -> confirm review
 ```
 
-The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits.
+The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. If an excerpt does not match, the app makes at most one additional provider request asking for exact quotations; this may add cost and delay. If it still cannot verify the response, manual review remains available. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits.
 
 ## Tests
 
