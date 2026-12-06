@@ -66,6 +66,15 @@ class AdapterTests(unittest.TestCase):
     mock_open.return_value=self.response(content)
     with self.assertRaisesRegex(RuntimeError, 'could not verify'): app.analyze(S)
  @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_validation_message_does_not_expose_response(self, mock_open):
+  bad=candidate(); bad['category_excerpt']='private response content'
+  mock_open.return_value=self.response(json.dumps(bad))
+  with self.assertRaises(RuntimeError) as error: app.analyze(S)
+  self.assertIn('A cited excerpt did not match the request.', str(error.exception))
+  self.assertNotIn('private response content', str(error.exception))
+  self.assertNotIn('test-key', str(error.exception))
+ @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
  @patch('app.urllib.request.urlopen', side_effect=TimeoutError())
  def test_timeout_fails_safely(self, mock_open):
   with self.assertRaisesRegex(RuntimeError, 'timed out'): app.analyze(S)
