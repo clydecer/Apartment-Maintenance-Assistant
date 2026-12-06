@@ -22,3 +22,5 @@ Reliability change: the application makes at most one additional provider call a
 
 
 Safety change: the server removes a limited set of breaker-manipulation questions from the candidate question lists and marks the result so the interface can alert the reviewer. The prompt also discourages electrical manipulation. This pattern check is incomplete, may have false positives, does not evaluate reasons or other hazards, and does not replace staff judgment or emergency procedures.
+
+Priority change: a narrow rule detects certain very short vague descriptions and changes a model suggestion of Low or Normal to Undetermined. The app retains and displays the original model priority and reason and does not lower High or Urgent. The rule does not detect every vague request; priority remains a staff decision. The electrical-question filter was expanded to cover some questions about using other outlets after one appeared in a live response. It remains incomplete.
