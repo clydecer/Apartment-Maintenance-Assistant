@@ -15,6 +15,13 @@ class ValidationTests(unittest.TestCase):
  def test_risks(self):
   self.assertTrue(app.risk_flag('sparks at outlet')); self.assertTrue(app.risk_flag('I smell gas')); self.assertFalse(app.risk_flag('cabinet loose'))
  def test_candidate(self): self.assertEqual(app.validate_candidate(candidate(),S)['category'],'Plumbing')
+ def test_excerpts_use_original_source_text(self):
+  for quote in ('LEAKING UNDER MY SINK', '“leaking under my sink”', '  leaking under my sink  '):
+   with self.subTest(quote=quote):
+    obj=candidate(); obj['category_excerpt']=quote
+    self.assertEqual(app.validate_candidate(obj,S)['category_excerpt'], 'leaking under my sink')
+ def test_ambiguous_case_match_is_rejected(self):
+  with self.assertRaises(app.InvalidCandidate): app.match_source_excerpt('SPARKS', 'sparks and Sparks')
  def test_invalid_candidate(self):
   for field,val in [('category','Other'),('priority','critical'),('category_excerpt','invented'),('priority_excerpt',''),('missing_information',['x']*6),('follow_up_questions',[None])]:
    with self.subTest(field=field):
