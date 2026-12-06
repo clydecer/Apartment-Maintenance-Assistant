@@ -16,3 +16,6 @@ Design change: Unlike the Assignment 2 proposal, review state stays in browser m
 
 
 Provider change: `AI_PROVIDER=claude` selects Anthropic's Messages API; the default remains OpenAI. Both providers pass candidate responses through the same schema and exact-excerpt checks. This is an implementation change after the Assignment 2 OpenAI-based design, and it requires live evaluation before its output quality can be claimed.
+
+
+Reliability change: the application makes at most one additional provider call after an unmatched excerpt. It validates the second response with the same checks and falls back to manual review if validation fails. A retry increases potential API cost and total waiting time.
