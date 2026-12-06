@@ -4,7 +4,7 @@ An AI-assisted coursework prototype for property managers reviewing unclear main
 
 ## Privacy and safety
 
-Use **fictional text only**. Do not enter names, addresses, contact details, or real resident information. When AI is configured, the description is sent to OpenAI; check your account's data handling and costs before use. The app has no persistent database. Browser state disappears on refresh or reset; provider retention is separate. The warning list and model cannot detect every emergency. Follow property procedures and contact appropriate emergency services when needed. The app never assigns workers, sends messages, schedules work, or calls emergency services.
+Use **fictional text only**. Do not enter names, addresses, contact details, or real resident information. When AI is configured, the description is sent to the selected provider (OpenAI or Anthropic); check your account's data handling and costs before use. The app has no persistent database. Browser state disappears on refresh or reset; provider retention is separate. The warning list and model cannot detect every emergency. Follow property procedures and contact appropriate emergency services when needed. The app never assigns workers, sends messages, schedules work, or calls emergency services.
 
 ## Run locally
 
@@ -23,6 +23,18 @@ python3 app.py
 
 Optionally set `OPENAI_MODEL` to an available model supporting Chat Completions JSON mode; the default is `gpt-4o-mini`. Calls require network access and may incur charges. Without a key, the app demonstrates the failure and manual-review path; it does not simulate an AI result. Stop with Ctrl+C. The server binds to localhost only and is not intended for deployment.
 
+### Use Claude instead
+
+Set the provider and enter your Anthropic API key privately in the same terminal before running the app. Do not paste your key into chat, files, or GitHub. Claude API usage may require credits and can incur charges.
+
+```zsh
+export AI_PROVIDER=claude
+read -rs "ANTHROPIC_API_KEY?Paste your Anthropic API key: "; export ANTHROPIC_API_KEY
+python3 app.py
+```
+
+The default Claude model is `claude-haiku-5-5`; set `CLAUDE_MODEL` to another supported model if necessary. OpenAI remains the default when `AI_PROVIDER` is not set. Claude output uses the same validation and staff review as OpenAI. Claude is an external provider and its live responses have not yet been tested in this project.
+
 ## Demonstration
 
 1. Enter `Water is leaking under my sink and spreading.` and select **Analyze request**. With a key, inspect the AI suggestion, reasons, excerpts and questions. Results vary and must be checked.
@@ -34,14 +46,14 @@ Optionally set `OPENAI_MODEL` to an available model supporting Chat Completions 
 ## Architecture
 
 ```text
-Staff -> browser -> input checks -> AI adapter -> OpenAI API
+Staff -> browser -> input checks -> AI adapter -> selected AI provider
          |              |                |
          | risk notice  |     validate schema and source excerpts
          +--------------+----------------+
                         -> staff edits -> confirm review
 ```
 
-The Python server hosts the interface locally and forwards fictional descriptions to the AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits.
+The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits.
 
 ## Tests
 
@@ -49,7 +61,7 @@ The Python server hosts the interface locally and forwards fictional description
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover boundaries, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). A live model call has not yet been validated in this environment.
+Tests cover boundaries, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). Live provider calls have not yet been validated in this environment.
 
 ## Limitations and next steps
 
