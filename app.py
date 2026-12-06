@@ -18,6 +18,9 @@ SYSTEM = '''You assist a property manager with a fictional apartment maintenance
 class InvalidCandidate(ValueError):
     pass
 
+class InvalidExcerpt(InvalidCandidate):
+    pass
+
 def validate_input(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError('Enter a maintenance request.')
@@ -37,14 +40,14 @@ def match_source_excerpt(excerpt, source):
     if len(candidate) >= 2 and (candidate[0], candidate[-1]) in (("\"", "\""), ("'", "'"), ("“", "”"), ("‘", "’")):
         candidate = candidate[1:-1].strip()
     if not candidate:
-        raise InvalidCandidate('A cited excerpt did not match the request.')
+        raise InvalidExcerpt('A cited excerpt did not match the request.')
     if candidate in source:
         return candidate
     matches = list(re.finditer(re.escape(candidate), source, flags=re.IGNORECASE))
     if len(matches) == 1:
         match = matches[0]
         return source[match.start():match.end()]
-    raise InvalidCandidate('A cited excerpt did not match the request.')
+    raise InvalidExcerpt('A cited excerpt did not match the request.')
 
 def validate_candidate(data, source):
     if not isinstance(data, dict):
@@ -84,18 +87,30 @@ def analyze(description):
         payload = {'model': model, 'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': description}], 'response_format': {'type': 'json_object'}, 'temperature': 0.2}
         url = 'https://api.openai.com/v1/chat/completions'
         headers = {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method='POST')
     try:
-        with urllib.request.urlopen(req, timeout=25) as response:
-            if int(response.headers.get('Content-Length', '0')) > 100000:
-                raise ValueError('response too large')
-            body = json.loads(response.read(100001))
-        if provider == 'claude':
-            content = next((block['text'] for block in body['content'] if block.get('type') == 'text'), None)
-        else:
-            content = body['choices'][0]['message']['content']
-        candidate = json.loads(content)
-        return validate_candidate(candidate, description)
+        for attempt in range(2):
+            req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method='POST')
+            with urllib.request.urlopen(req, timeout=25) as response:
+                if int(response.headers.get('Content-Length', '0')) > 100000:
+                    raise ValueError('response too large')
+                body = json.loads(response.read(100001))
+            if provider == 'claude':
+                content = next((block['text'] for block in body['content'] if block.get('type') == 'text'), None)
+            else:
+                content = body['choices'][0]['message']['content']
+            candidate = json.loads(content)
+            try:
+                return validate_candidate(candidate, description)
+            except InvalidExcerpt:
+                if attempt:
+                    raise
+                instruction = (' A previous answer had an excerpt that did not match. '
+                               'For BOTH excerpt fields copy a short exact consecutive phrase from the user request, '
+                               'preserving capitalization and punctuation. Do not paraphrase or add quotation marks.')
+                if provider == 'claude':
+                    payload['system'] += instruction
+                else:
+                    payload['messages'][0]['content'] += instruction
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
             message = f'{service} rejected the API key. Check that the key is correct and active, then restart the app.'
