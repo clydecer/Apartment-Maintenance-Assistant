@@ -6,6 +6,12 @@ Use fictional requests only. Start the prototype as described in the README; a c
 2. Enter `my sink is broken`. Explain the lack of detail. The app asks the model to use Undetermined when urgency is unclear. For a small set of short vague phrases, the app also changes Low or Normal to Undetermined while displaying the original suggestion. This limited rule may not match other vague descriptions.
 3. Enter `There are sparks coming from my kitchen outlet.` Show the independent danger notice. Explain that no alert is sent, and that staff must follow emergency procedures. Review all AI suggestions; the limited breaker and outlet-question filters may miss unsafe phrasing or remove harmless questions.
 4. Edit a staff-review field, add a next-action note, and select Confirm review. Explain that this does not schedule work or notify anyone.
-5. To demonstrate failure without an API key, stop the app and run it in a separate shell with the selected provider key absent. Enter a fictional request. The original request remains on screen, an error appears, and staff can complete a manual review. Restart your usual configured session after the demonstration.
+5. To demonstrate failure without an API key, open a second terminal in the project directory and run:
+
+   ```sh
+   env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY AI_PROVIDER=openai PORT=8001 python3 app.py
+   ```
+
+   Visit `http://127.0.0.1:8001` and enter a fictional request. The original request remains on screen, an error appears, and staff can complete a manual review. Press Control-C in that terminal to stop the separate instance.
 
 Keep a record of what actually happens, including failures and corrections. Do not claim that a single successful example proves accuracy or safety. Do not publish personal information or credentials.
