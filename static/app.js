@@ -15,12 +15,13 @@ function showReview(candidate) {
   const box=$('candidate'); box.replaceChildren();
   if (candidate) {
     addText(box,'h3','AI suggestion');
+    if (candidate.questions_removed > 0) addText(box,'p','Safety review: A question about manipulating an electrical breaker was removed. Review all remaining suggestions; this check is limited.');
     addText(box,'p',`Category: ${candidate.category} — ${candidate.category_reason}`);
     addText(box,'p',`Source: “${candidate.category_excerpt}”`);
     addText(box,'p',`Priority: ${candidate.priority} — ${candidate.priority_reason}`);
     addText(box,'p',`Source: “${candidate.priority_excerpt}”`);
-    addText(box,'p',`Missing information: ${candidate.missing_information.join('; ') || 'None identified'}`);
-    addText(box,'p',`Follow-up questions: ${candidate.follow_up_questions.join(' ') || 'None suggested'}`);
+    addText(box,'p',`Missing information: ${candidate.missing_information.join('; ') || (candidate.questions_removed ? 'None shown; see safety review notice' : 'None identified')}`);
+    addText(box,'p',`Follow-up questions: ${candidate.follow_up_questions.join(' ') || (candidate.questions_removed ? 'None shown; see safety review notice' : 'None suggested')}`);
     if (candidate.uncertainty_note) addText(box,'p',`Uncertainty: ${candidate.uncertainty_note}`);
   } else addText(box,'p','Manual review: no AI suggestion is available.');
   $('category').value=candidate?.category || 'Undetermined'; $('priority').value=candidate?.priority || 'Undetermined';
