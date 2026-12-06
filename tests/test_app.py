@@ -74,11 +74,30 @@ class AdapterTests(unittest.TestCase):
  @patch('app.urllib.request.urlopen')
  def test_http_error_messages_are_specific_and_safe(self, mock_open):
   from urllib.error import HTTPError
-  for status, expected in [(401, 'rejected the API key'), (429, 'usage limit or insufficient API credits'), (403, 'denied access'), (404, 'configured model'), (503, 'temporarily unavailable')]:
+  for status, expected in [(401, 'rejected the API key'), (429, 'usage or rate limit'), (403, 'denied access'), (404, 'configured model'), (503, 'temporarily unavailable')]:
    with self.subTest(status=status):
     mock_open.side_effect=HTTPError('https://example.invalid',status,'test-key',None,None)
     with self.assertRaises(RuntimeError) as error: app.analyze(S)
     self.assertIn(expected, str(error.exception))
     self.assertNotIn('test-key', str(error.exception))
+
+ @patch.dict('os.environ', {'AI_PROVIDER':'claude', 'ANTHROPIC_API_KEY':'test-key', 'CLAUDE_MODEL':'test-model'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_claude_adapter_sends_and_validates_response(self, mock_open):
+  mock_open.return_value=self.FakeResponse(json.dumps({'content':[{'type':'text','text':json.dumps(candidate())}]}).encode())
+  self.assertEqual(app.analyze(S)['category'], 'Plumbing')
+  request=mock_open.call_args.args[0]
+  self.assertEqual(request.full_url, 'https://api.anthropic.com/v1/messages')
+  self.assertEqual(request.get_header('Anthropic-version'), '2026-10-21')
+  self.assertEqual(json.loads(request.data)['model'], 'test-model')
+ @patch.dict('os.environ', {'AI_PROVIDER':'claude', 'ANTHROPIC_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_claude_rejects_unsupported_excerpt(self, mock_open):
+  bad=candidate(); bad['category_excerpt']='not in request'
+  mock_open.return_value=self.FakeResponse(json.dumps({'content':[{'type':'text','text':json.dumps(bad)}]}).encode())
+  with self.assertRaisesRegex(RuntimeError, 'could not verify'): app.analyze(S)
+ @patch.dict('os.environ', {'AI_PROVIDER':'claude'}, clear=True)
+ def test_claude_missing_key(self):
+  with self.assertRaisesRegex(RuntimeError, 'ANTHROPIC_API_KEY'): app.analyze(S)
 
 if __name__=='__main__': unittest.main()
