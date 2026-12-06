@@ -28,3 +28,9 @@ After the user reported another source-excerpt failure, a bounded retry was adde
 ## Breaker-question check
 
 A live OpenAI response shared during testing included a question about resetting a breaker after a sparking-outlet report. The prompt now asks the model not to suggest electrical manipulation, and a narrow phrase check removes matching questions from the missing-information and follow-up lists, displays a notice, and retains other questions. A simulated browser test confirmed the notice appeared and the sample breaker question was omitted. Twenty-two automated tests passed, including a mocked provider response. The check does not cover all paraphrases or other response fields and can remove harmless questions; live model behavior after the change remains untested. Staff must review all output.
+
+## Routine request and staff review
+
+On December 5, 2026, a live browser test submitted `One kitchen cabinet door is loose.` The app returned General Maintenance and Normal, citing `kitchen cabinet door` and `loose.` It asked about looseness and possible risks and noted that severity was unclear. The reviewer entered a note to check for immediate risk and confirmed the review; the interface displayed Reviewed and stated no assignment or notification was sent. This is one illustrative run, not evidence that the model reliably prioritizes requests. The running server's exact code revision and selected model were not independently verified for this live test.
+
+The user previously shared a successful live result for a sparking outlet after the source-excerpt retry was added. It suggested Electrical and High, citing the original request, but also asked whether the breaker had been reset. That response motivated the breaker-question filter described above. Whether the successful result required an automatic retry is unknown.
