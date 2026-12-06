@@ -64,10 +64,21 @@ class AdapterTests(unittest.TestCase):
   for content in ('not JSON', json.dumps(bad), json.dumps({'category':'Plumbing'})):
    with self.subTest(content=content):
     mock_open.return_value=self.response(content)
-    with self.assertRaisesRegex(RuntimeError, 'Analysis failed'): app.analyze(S)
+    with self.assertRaisesRegex(RuntimeError, 'could not verify'): app.analyze(S)
  @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
  @patch('app.urllib.request.urlopen', side_effect=TimeoutError())
  def test_timeout_fails_safely(self, mock_open):
-  with self.assertRaisesRegex(RuntimeError, 'Analysis failed'): app.analyze(S)
+  with self.assertRaisesRegex(RuntimeError, 'timed out'): app.analyze(S)
+
+ @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_http_error_messages_are_specific_and_safe(self, mock_open):
+  from urllib.error import HTTPError
+  for status, expected in [(401, 'rejected the API key'), (429, 'usage limit or insufficient API credits'), (403, 'denied access'), (404, 'configured model'), (503, 'temporarily unavailable')]:
+   with self.subTest(status=status):
+    mock_open.side_effect=HTTPError('https://example.invalid',status,'test-key',None,None)
+    with self.assertRaises(RuntimeError) as error: app.analyze(S)
+    self.assertIn(expected, str(error.exception))
+    self.assertNotIn('test-key', str(error.exception))
 
 if __name__=='__main__': unittest.main()
