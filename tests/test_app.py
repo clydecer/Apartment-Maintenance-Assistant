@@ -82,6 +82,22 @@ class AdapterTests(unittest.TestCase):
   self.assertNotIn('private response content', str(error.exception))
   self.assertNotIn('test-key', str(error.exception))
  @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_excerpt_mismatch_retries_once_then_succeeds(self, mock_open):
+  bad=candidate(); bad['category_excerpt']='wrong quote'
+  mock_open.side_effect=[self.response(json.dumps(bad)), self.response(json.dumps(candidate()))]
+  self.assertEqual(app.analyze(S)['category_excerpt'], 'leaking under my sink')
+  self.assertEqual(mock_open.call_count, 2)
+  retry=json.loads(mock_open.call_args.args[0].data)
+  self.assertIn('previous answer had an excerpt', retry['messages'][0]['content'])
+ @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_repeated_excerpt_mismatch_still_fails(self, mock_open):
+  bad=candidate(); bad['category_excerpt']='wrong quote'
+  mock_open.side_effect=[self.response(json.dumps(bad)), self.response(json.dumps(bad))]
+  with self.assertRaisesRegex(RuntimeError, 'cited excerpt did not match'): app.analyze(S)
+  self.assertEqual(mock_open.call_count, 2)
+ @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
  @patch('app.urllib.request.urlopen', side_effect=TimeoutError())
  def test_timeout_fails_safely(self, mock_open):
   with self.assertRaisesRegex(RuntimeError, 'timed out'): app.analyze(S)
