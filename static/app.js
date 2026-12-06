@@ -15,7 +15,8 @@ function showReview(candidate) {
   const box=$('candidate'); box.replaceChildren();
   if (candidate) {
     addText(box,'h3','AI suggestion');
-    if (candidate.questions_removed > 0) addText(box,'p','Safety review: A question about manipulating an electrical breaker was removed. Review all remaining suggestions; this check is limited.');
+    if (candidate.priority_adjustment) addText(box,'p',`Priority review: The model suggested ${candidate.priority_adjustment.model_priority} (${candidate.priority_adjustment.model_reason}; source: “${candidate.priority_adjustment.model_excerpt}”). The app changed it to Undetermined because the request is too vague. Staff must decide the next action.`);
+    if (candidate.questions_removed > 0) addText(box,'p','Safety review: A question about using electrical equipment or manipulating a breaker was removed. Review all remaining suggestions; this check is limited.');
     addText(box,'p',`Category: ${candidate.category} — ${candidate.category_reason}`);
     addText(box,'p',`Source: “${candidate.category_excerpt}”`);
     addText(box,'p',`Priority: ${candidate.priority} — ${candidate.priority_reason}`);
