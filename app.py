@@ -29,6 +29,23 @@ def validate_input(value):
 def risk_flag(description):
     return bool(RISK.search(description))
 
+def match_source_excerpt(excerpt, source):
+    """Return the actual source text only for an exact or unique case-insensitive match."""
+    if excerpt in source:
+        return excerpt
+    candidate = excerpt.strip()
+    if len(candidate) >= 2 and (candidate[0], candidate[-1]) in (("\"", "\""), ("'", "'"), ("“", "”"), ("‘", "’")):
+        candidate = candidate[1:-1].strip()
+    if not candidate:
+        raise InvalidCandidate('A cited excerpt did not match the request.')
+    if candidate in source:
+        return candidate
+    matches = list(re.finditer(re.escape(candidate), source, flags=re.IGNORECASE))
+    if len(matches) == 1:
+        match = matches[0]
+        return source[match.start():match.end()]
+    raise InvalidCandidate('A cited excerpt did not match the request.')
+
 def validate_candidate(data, source):
     if not isinstance(data, dict):
         raise InvalidCandidate('The response was not an object.')
@@ -38,9 +55,9 @@ def validate_candidate(data, source):
         value = data.get(field)
         if not isinstance(value, str) or len(value) > 500 or (field != 'uncertainty_note' and not value.strip()):
             raise InvalidCandidate('The response was missing a required field or exceeded a field limit.')
+    data = data.copy()
     for field in ('category_excerpt', 'priority_excerpt'):
-        if data[field] not in source:
-            raise InvalidCandidate('A cited excerpt did not match the request.')
+        data[field] = match_source_excerpt(data[field], source)
     for field, limit in (('missing_information', 5), ('follow_up_questions', 3)):
         values = data.get(field)
         if not isinstance(values, list) or len(values) > limit or any(not isinstance(x, str) or not x.strip() or len(x) > 500 for x in values):
