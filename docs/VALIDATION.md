@@ -9,3 +9,8 @@ The automated test command completed with 10 tests passing. The tests cover inpu
 ## Still to validate
 
 A live model call was not run because no API key was configured. Test the live provider with clear, vague, and hazard-related fictional requests; assess the generated output, uncertainty, and follow-up questions; and record the model, date, response time, actual result, and limitations. Check stakeholder priority rules and usability. A phrase match or exact source excerpt does not prove safety or factual correctness. Never include personal data in the test evidence.
+
+
+## Claude support
+
+The Claude adapter was tested with controlled, mocked responses, including an unsupported excerpt and missing key. Fourteen automated tests passed locally. No live Claude response was tested; model availability, output quality, actual response time, billing, and error behavior against the service remain to be validated.
