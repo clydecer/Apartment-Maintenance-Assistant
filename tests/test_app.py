@@ -27,6 +27,17 @@ class ValidationTests(unittest.TestCase):
    with self.subTest(field=field):
     obj=candidate(); obj[field]=val
     with self.assertRaises(app.InvalidCandidate): app.validate_candidate(obj,S)
+ def test_breaker_questions_are_removed_and_counted(self):
+  obj=candidate(); obj['missing_information']=['Have you tried resetting the circuit breaker?', 'When did the sparks begin?']; obj['follow_up_questions']=['Can you reset the breaker?', 'Are sparks still visible?']
+  result=app.filter_risky_questions(app.validate_candidate(obj,S))
+  self.assertEqual(result['questions_removed'], 2)
+  self.assertEqual(result['missing_information'], ['When did the sparks begin?'])
+  self.assertEqual(result['follow_up_questions'], ['Are sparks still visible?'])
+  self.assertEqual(len(obj['missing_information']), 2)
+ def test_unrelated_questions_remain(self):
+  result=app.filter_risky_questions(app.validate_candidate(candidate(),S))
+  self.assertEqual(result['questions_removed'], 0)
+  self.assertEqual(result['follow_up_questions'], ['Can water be shut off safely?'])
  @patch.dict('os.environ',{},clear=True)
  def test_missing_key(self):
   with self.assertRaisesRegex(RuntimeError,'not configured'): app.analyze(S)
@@ -64,6 +75,14 @@ class AdapterTests(unittest.TestCase):
   self.assertEqual(payload['messages'][-1]['content'], S)
   self.assertEqual(payload['response_format'], {'type':'json_object'})
   self.assertEqual(mock_open.call_args.kwargs['timeout'], 25)
+ @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_provider_response_filters_breaker_question(self, mock_open):
+  obj=candidate(); obj['missing_information']=['Have you tried resetting the circuit breaker?']
+  mock_open.return_value=self.response(json.dumps(obj))
+  result=app.analyze(S)
+  self.assertEqual(result['questions_removed'], 1)
+  self.assertEqual(result['missing_information'], [])
  @patch.dict('os.environ', {'OPENAI_API_KEY':'test-key'}, clear=True)
  @patch('app.urllib.request.urlopen')
  def test_malformed_or_unsupported_model_response_fails_safely(self, mock_open):
