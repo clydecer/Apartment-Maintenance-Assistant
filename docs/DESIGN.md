@@ -13,3 +13,6 @@ The stakeholder problem is that staff must understand and prioritize requests th
 | Privacy and human authority | Fictional data notice, local binding, no persistent storage or external actions | Code inspection; provider handling depends on account settings |
 
 Design change: Unlike the Assignment 2 proposal, review state stays in browser memory rather than server session memory. A refresh loses the review. The provider request uses a 25-second socket timeout, not a guaranteed 30-second end-to-end deadline; timing validation remains outstanding. The warning runs client-side immediately and server-side in the response. Neither detects every danger.
+
+
+Provider change: `AI_PROVIDER=claude` selects Anthropic's Messages API; the default remains OpenAI. Both providers pass candidate responses through the same schema and exact-excerpt checks. This is an implementation change after the Assignment 2 OpenAI-based design, and it requires live evaluation before its output quality can be claimed.
