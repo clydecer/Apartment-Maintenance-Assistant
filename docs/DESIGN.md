@@ -19,3 +19,6 @@ Provider change: `AI_PROVIDER=claude` selects Anthropic's Messages API; the defa
 
 
 Reliability change: the application makes at most one additional provider call after an unmatched excerpt. It validates the second response with the same checks and falls back to manual review if validation fails. A retry increases potential API cost and total waiting time.
+
+
+Safety change: the server removes a limited set of breaker-manipulation questions from the candidate question lists and marks the result so the interface can alert the reviewer. The prompt also discourages electrical manipulation. This pattern check is incomplete, may have false positives, does not evaluate reasons or other hazards, and does not replace staff judgment or emergency procedures.
