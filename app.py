@@ -97,6 +97,8 @@ def analyze(description):
         raise RuntimeError(message) from exc
     except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
         raise RuntimeError(f'Could not connect to {service} or the request timed out. Check your connection and retry.') from exc
+    except InvalidCandidate as exc:
+        raise RuntimeError(f'{service} returned a response the app could not verify: {exc} Retry or continue with manual review.') from exc
     except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
         raise RuntimeError(f'{service} returned a response the app could not verify. Retry or continue with manual review.') from exc
 
