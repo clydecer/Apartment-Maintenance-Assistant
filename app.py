@@ -48,37 +48,57 @@ def validate_candidate(data, source):
     return {key: data[key] for key in ('category', 'priority', 'category_reason', 'priority_reason', 'category_excerpt', 'priority_excerpt', 'missing_information', 'follow_up_questions', 'uncertainty_note')}
 
 def analyze(description):
-    key = os.environ.get('OPENAI_API_KEY')
+    provider = os.environ.get('AI_PROVIDER', 'openai').lower().strip()
+    if provider not in ('openai', 'claude'):
+        raise RuntimeError('Unsupported AI_PROVIDER. Choose openai or claude.')
+    key_name = 'ANTHROPIC_API_KEY' if provider == 'claude' else 'OPENAI_API_KEY'
+    key = os.environ.get(key_name)
     if not key:
-        raise RuntimeError('AI service is not configured. Add OPENAI_API_KEY or continue with manual review.')
-    model = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini')
-    payload = {'model': model, 'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': description}], 'response_format': {'type': 'json_object'}, 'temperature': 0.2}
-    req = urllib.request.Request('https://api.openai.com/v1/chat/completions', data=json.dumps(payload).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, method='POST')
+        raise RuntimeError(f'AI service is not configured. Add {key_name} or continue with manual review.')
+    if provider == 'claude':
+        service = 'Claude'
+        model = os.environ.get('CLAUDE_MODEL', 'claude-haiku-5-5')
+        payload = {'model': model, 'max_tokens': 1200, 'system': SYSTEM + ' Return only the JSON object, without markdown.', 'messages': [{'role': 'user', 'content': description}]}
+        url = 'https://api.anthropic.com/v1/messages'
+        headers = {'x-api-key': key, 'anthropic-version': '2026-10-21', 'Content-Type': 'application/json'}
+    else:
+        service = 'OpenAI'
+        model = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini')
+        payload = {'model': model, 'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': description}], 'response_format': {'type': 'json_object'}, 'temperature': 0.2}
+        url = 'https://api.openai.com/v1/chat/completions'
+        headers = {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method='POST')
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             if int(response.headers.get('Content-Length', '0')) > 100000:
                 raise ValueError('response too large')
             body = json.loads(response.read(100001))
-        candidate = json.loads(body['choices'][0]['message']['content'])
+        if provider == 'claude':
+            content = next((block['text'] for block in body['content'] if block.get('type') == 'text'), None)
+        else:
+            content = body['choices'][0]['message']['content']
+        candidate = json.loads(content)
         return validate_candidate(candidate, description)
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
-            message = 'OpenAI rejected the API key. Check that the key is correct and active, then restart the app.'
+            message = f'{service} rejected the API key. Check that the key is correct and active, then restart the app.'
         elif exc.code == 429:
-            message = 'OpenAI reported a usage limit or insufficient API credits. Check API billing and usage, then retry.'
+            message = f'{service} reported a usage or rate limit. Check API billing and usage, then retry.'
         elif exc.code == 403:
-            message = 'OpenAI denied access. Check the API key permissions and project access.'
+            message = f'{service} denied access. Check the API key permissions and project access.'
         elif exc.code == 404:
-            message = 'OpenAI could not find the configured model. Check the OPENAI_MODEL setting and model access.'
+            message = f'{service} could not find the configured model. Check the model setting and access.'
+        elif exc.code == 400 and provider == 'claude':
+            message = 'Claude rejected the request. Check the model setting and Claude Console credit balance.'
         elif exc.code >= 500:
-            message = 'The OpenAI service is temporarily unavailable. Try again later.'
+            message = f'The {service} service is temporarily unavailable. Try again later.'
         else:
-            message = f'OpenAI rejected the request (HTTP {exc.code}). Check the model configuration.'
+            message = f'{service} rejected the request (HTTP {exc.code}). Check the model configuration.'
         raise RuntimeError(message) from exc
     except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
-        raise RuntimeError('Could not connect to OpenAI or the request timed out. Check your connection and retry.') from exc
-    except (KeyError, IndexError, TypeError, ValueError) as exc:
-        raise RuntimeError('OpenAI returned a response the app could not verify. Retry or continue with manual review.') from exc
+        raise RuntimeError(f'Could not connect to {service} or the request timed out. Check your connection and retry.') from exc
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+        raise RuntimeError(f'{service} returned a response the app could not verify. Retry or continue with manual review.') from exc
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
