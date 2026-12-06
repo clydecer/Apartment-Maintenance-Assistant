@@ -23,3 +23,8 @@ The source-matching code was subsequently updated to tolerate surrounding quotat
 
 
 After the user reported another source-excerpt failure, a bounded retry was added: the app requests a corrected response once and still rejects a second unmatched excerpt. Nineteen automated tests passed, including simulated retry success and repeated failure. This change has not yet been verified with a live provider; the retry may incur an additional API charge and increase response time.
+
+
+## Breaker-question check
+
+A live OpenAI response shared during testing included a question about resetting a breaker after a sparking-outlet report. The prompt now asks the model not to suggest electrical manipulation, and a narrow phrase check removes matching questions from the missing-information and follow-up lists, displays a notice, and retains other questions. A simulated browser test confirmed the notice appeared and the sample breaker question was omitted. Twenty-two automated tests passed, including a mocked provider response. The check does not cover all paraphrases or other response fields and can remove harmless questions; live model behavior after the change remains untested. Staff must review all output.
