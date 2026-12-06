@@ -4,7 +4,7 @@ An AI-assisted coursework prototype for property managers reviewing unclear main
 
 ## Privacy and safety
 
-Use **fictional text only**. Do not enter names, addresses, contact details, or real resident information. When AI is configured, the description is sent to the selected provider (OpenAI or Anthropic); check your account's data handling and costs before use. The app has no persistent database. Browser state disappears on refresh or reset; provider retention is separate. The warning list and model cannot detect every emergency. A narrow phrase check removes some breaker-manipulation questions and notifies the reviewer; it can miss unsafe wording, other unsafe advice, or flag harmless questions. Follow property procedures and contact appropriate emergency services when needed. The app never assigns workers, sends messages, schedules work, or calls emergency services.
+Use **fictional text only**. Do not enter names, addresses, contact details, or real resident information. When AI is configured, the description is sent to the selected provider (OpenAI or Anthropic); check your account's data handling and costs before use. The app has no persistent database. Browser state disappears on refresh or reset; provider retention is separate. The warning list and model cannot detect every emergency. A narrow phrase check removes some breaker-manipulation and outlet-use questions and notifies the reviewer; it can miss unsafe wording, other unsafe advice, or flag harmless questions. Follow property procedures and contact appropriate emergency services when needed. The app never assigns workers, sends messages, schedules work, or calls emergency services.
 
 ## Run locally
 
@@ -53,7 +53,7 @@ Staff -> browser -> input checks -> AI adapter -> selected AI provider
                         -> staff edits -> confirm review
 ```
 
-The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. If an excerpt does not match, the app makes at most one additional provider request asking for exact quotations; this may add cost and delay. If it still cannot verify the response, manual review remains available. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits.
+The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. If an excerpt does not match, the app makes at most one additional provider request asking for exact quotations; this may add cost and delay. If it still cannot verify the response, manual review remains available. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits. A narrow rule changes a Low or Normal priority to Undetermined for certain short vague requests, while displaying the model’s original priority; it does not detect all vague requests or lower High or Urgent.
 
 ## Tests
 
@@ -70,4 +70,4 @@ Tests cover boundaries, danger phrases, candidate validation, mocked endpoint re
 - This localhost demonstration lacks authentication, durable audit history, resident accounts, notifications, deployment and production privacy safeguards.
 - Interview a stakeholder, test a wider set of fictional requests, measure timing, and record real model observations before making claims.
 
-See [design and traceability](docs/DESIGN.md) and [AI assistance](docs/AI_ASSISTANCE.md). Repository: https://github.com/clydecer/Apartment-Maintenance-Assistant
+See [design and traceability](docs/DESIGN.md), [the demonstration guide](docs/DEMO.md), and [AI assistance](docs/AI_ASSISTANCE.md). Repository: https://github.com/clydecer/Apartment-Maintenance-Assistant
