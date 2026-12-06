@@ -34,10 +34,32 @@ class ValidationTests(unittest.TestCase):
   self.assertEqual(result['missing_information'], ['When did the sparks begin?'])
   self.assertEqual(result['follow_up_questions'], ['Are sparks still visible?'])
   self.assertEqual(len(obj['missing_information']), 2)
+ def test_question_about_using_other_outlets_is_removed(self):
+  obj=candidate(); obj['missing_information']=['Have you tried using any other outlets?', 'Is there a burning smell?']
+  result=app.filter_risky_questions(app.validate_candidate(obj,S))
+  self.assertEqual(result['questions_removed'], 1)
+  self.assertEqual(result['missing_information'], ['Is there a burning smell?'])
  def test_unrelated_questions_remain(self):
   result=app.filter_risky_questions(app.validate_candidate(candidate(),S))
   self.assertEqual(result['questions_removed'], 0)
   self.assertEqual(result['follow_up_questions'], ['Can water be shut off safely?'])
+ def test_vague_request_adjusts_normal_and_preserves_model_output(self):
+  obj=candidate(); obj['priority']='Normal'; obj['priority_reason']='No emergency described'; obj['priority_excerpt']='broken'
+  result=app.apply_vague_priority(obj, 'my sink is broken')
+  self.assertEqual(result['priority'], 'Undetermined')
+  self.assertEqual(result['priority_adjustment']['model_priority'], 'Normal')
+  self.assertEqual(result['priority_adjustment']['model_reason'], 'No emergency described')
+  self.assertEqual(result['priority_excerpt'], 'my sink is broken')
+  self.assertEqual(obj['priority'], 'Normal')
+ def test_vague_rule_never_downgrades_higher_priority_or_specific_request(self):
+  obj=candidate(); obj['priority']='Urgent'
+  self.assertEqual(app.apply_vague_priority(obj, 'my sink is broken')['priority'], 'Urgent')
+  obj['priority']='Normal'
+  self.assertEqual(app.apply_vague_priority(obj, 'My sink is broken and flooding the floor')['priority'], 'Normal')
+ def test_vague_rule_is_narrow(self):
+  self.assertTrue(app.VAGUE_REQUEST.fullmatch('My sink is not working.'))
+  self.assertFalse(app.VAGUE_REQUEST.fullmatch('My sink is broken and sparks are visible.'))
+  self.assertFalse(app.VAGUE_REQUEST.fullmatch('My sink is working.'))
  @patch.dict('os.environ',{},clear=True)
  def test_missing_key(self):
   with self.assertRaisesRegex(RuntimeError,'not configured'): app.analyze(S)
