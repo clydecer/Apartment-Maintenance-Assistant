@@ -16,13 +16,14 @@ function showReview(candidate) {
   if (candidate) {
     addText(box,'h3','AI suggestion');
     if (candidate.priority_adjustment) addText(box,'p',`Priority review: The model suggested ${candidate.priority_adjustment.model_priority} (${candidate.priority_adjustment.model_reason}; source: “${candidate.priority_adjustment.model_excerpt}”). The app changed it to Undetermined because the request is too vague. Staff must decide the next action.`);
-    if (candidate.questions_removed > 0) addText(box,'p','Safety review: A question about using electrical equipment or manipulating a breaker was removed. Review all remaining suggestions; this check is limited.');
+    if (candidate.questions_withheld_for_hazard) addText(box,'p','Safety review: AI-generated questions are withheld because a possible hazard was detected. Follow emergency procedures regardless of the suggested priority. Review all other suggestions.');
+    else if (candidate.questions_removed > 0) addText(box,'p','Safety review: A question about using electrical equipment or manipulating a breaker was removed. Review all remaining suggestions; this check is limited.');
     addText(box,'p',`Category: ${candidate.category} — ${candidate.category_reason}`);
     addText(box,'p',`Source: “${candidate.category_excerpt}”`);
     addText(box,'p',`Priority: ${candidate.priority} — ${candidate.priority_reason}`);
     addText(box,'p',`Source: “${candidate.priority_excerpt}”`);
-    addText(box,'p',`Missing information: ${candidate.missing_information.join('; ') || (candidate.questions_removed ? 'None shown; see safety review notice' : 'None identified')}`);
-    addText(box,'p',`Follow-up questions: ${candidate.follow_up_questions.join(' ') || (candidate.questions_removed ? 'None shown; see safety review notice' : 'None suggested')}`);
+    addText(box,'p',`Missing information: ${candidate.missing_information.join('; ') || (candidate.questions_removed || candidate.questions_withheld_for_hazard ? 'Not shown; see safety review notice' : 'None identified')}`);
+    addText(box,'p',`Follow-up questions: ${candidate.follow_up_questions.join(' ') || (candidate.questions_removed || candidate.questions_withheld_for_hazard ? 'Not shown; see safety review notice' : 'None suggested')}`);
     if (candidate.uncertainty_note) addText(box,'p',`Uncertainty: ${candidate.uncertainty_note}`);
   } else addText(box,'p','Manual review: no AI suggestion is available.');
   $('category').value=candidate?.category || 'Undetermined'; $('priority').value=candidate?.priority || 'Undetermined';
