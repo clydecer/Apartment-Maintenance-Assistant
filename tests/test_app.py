@@ -75,6 +75,29 @@ class ValidationTests(unittest.TestCase):
  @patch.dict('os.environ',{},clear=True)
  def test_missing_key(self):
   with self.assertRaisesRegex(RuntimeError,'not configured'): app.analyze(S)
+class OfflineDemoTests(unittest.TestCase):
+ @patch.dict('os.environ', {'DEMO_MODE':'1', 'OPENAI_API_KEY':'test-key'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_demo_examples_need_no_provider_call(self, mock_open):
+  for text, category, priority in [
+   ('Water is leaking under my sink and spreading across the floor.', 'Plumbing', 'High'),
+   ('My sink is broken.', 'Plumbing', 'Undetermined'),
+   ('One kitchen cabinet door is loose.', 'General Maintenance', 'Normal'),
+   ('There are sparks coming from my kitchen outlet.', 'Electrical', 'Urgent')]:
+   with self.subTest(text=text):
+    result=app.analyze(text)
+    self.assertEqual((result['category'], result['priority']), (category, priority))
+    self.assertIn(result['category_excerpt'], text)
+  mock_open.assert_not_called()
+ @patch.dict('os.environ', {'DEMO_MODE':'1'}, clear=True)
+ def test_demo_rejects_unrecognized_requests_for_manual_review(self):
+  with self.assertRaisesRegex(RuntimeError, 'four listed example'): app.analyze('The refrigerator is hot.')
+ @patch.dict('os.environ', {'DEMO_MODE':'1'}, clear=True)
+ def test_demo_hazard_questions_are_withheld(self):
+  result=app.analyze('There are sparks coming from my kitchen outlet.')
+  self.assertTrue(result['questions_withheld_for_hazard'])
+  self.assertEqual(result['follow_up_questions'], [])
+
 class EndpointTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
@@ -84,6 +107,19 @@ class EndpointTests(unittest.TestCase):
  def post(self,s):
   req=Request(self.url,data=json.dumps({'description':s}).encode(),headers={'Content-Type':'application/json'},method='POST')
   with urlopen(req) as r: return json.load(r)
+ @patch.dict('os.environ', {'DEMO_MODE':'1'}, clear=True)
+ @patch('app.urllib.request.urlopen')
+ def test_offline_endpoint_labels_result_and_does_not_call_provider(self, mock_open):
+  result=self.post('My sink is broken.')
+  self.assertEqual(result['mode'], 'offline-demo')
+  self.assertEqual(result['candidate']['priority'], 'Undetermined')
+  mock_open.assert_not_called()
+ @patch.dict('os.environ', {'DEMO_MODE':'1'}, clear=True)
+ def test_offline_endpoint_unknown_request_shows_manual_failure(self):
+  result=self.post('The refrigerator is hot.')
+  self.assertEqual(result['mode'], 'offline-demo')
+  self.assertEqual(result['status'], 'Analysis failed')
+  self.assertIn('four listed example', result['error'])
  @patch('app.analyze',return_value=candidate())
  def test_success(self,_): self.assertEqual(self.post(S)['status'],'Needs review')
  @patch('app.analyze',side_effect=RuntimeError('unavailable'))

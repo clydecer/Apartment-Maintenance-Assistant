@@ -41,3 +41,6 @@ After a live hazard response asked about unplugging equipment, the app was chang
 | NFR-8 human authority | Editable review and explicit confirmation; no work dispatch | Manual and AI-assisted review walkthroughs; no real assignments |
 | NFR-9 reliability | Safe error, original text remains in page, manual review | Mocked error tests and no-key browser walkthrough |
 | NFR-10 retention | Current review held in browser memory; no persistent database | Code review; provider retention is governed separately |
+
+
+Offline demonstration change: `DEMO_MODE=1` serves four labeled, prepared examples without calling a provider. An unrecognized request goes to manual review. This gives reviewers a key-free way to inspect the interface and review controls; it is not a live LLM test and does not replace live validation.

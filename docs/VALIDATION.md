@@ -55,3 +55,7 @@ Afterward, the app was changed to withhold all AI-generated missing-information 
 ## Final repository check
 
 A fresh checkout at commit `5f8e59547c5be3352e6b1d83147892c233c5dc38` passed all 28 automated tests. The earlier fresh checkout's no-key browser walkthrough confirmed local startup and manual fallback. The tests do not establish live model safety or accuracy.
+
+## Offline demonstration mode
+
+The local version adds four prepared example results for use without an API key. A browser walkthrough loaded the prepared leak example, confirmed a staff review, displayed the hazard notice for the sparking-outlet example, and showed manual review for unsupported input. These are prepared examples, not live AI responses. The complete automated suite passed 33 tests, including checks that offline mode does not call a provider. These checks do not establish live model safety or accuracy.

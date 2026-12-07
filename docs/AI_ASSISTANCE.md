@@ -9,3 +9,6 @@ Codex assisted with the initial application, interface, tests, and documentation
 - Some generated source excerpts did not match the request. The implementation retained source checks, tolerated limited formatting differences, and added one bounded retry. A second invalid excerpt is still rejected.
 
 Each revision is a development response to an observed problem, not evidence that all future AI outputs will be correct. Detailed live and simulated observations are in `VALIDATION.md`.
+
+
+The offline demonstration was added to make local evaluation possible without credentials. Its prepared outputs are labeled as such and must not be presented as live AI results.

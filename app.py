@@ -102,7 +102,44 @@ def apply_vague_priority(candidate, description):
         result['priority_excerpt'] = description
     return result
 
+def offline_demo_candidate(description):
+    """Return a clearly labeled prepared example, never a live model response."""
+    key = re.sub(r'[.!?]$', '', description.strip().casefold())
+    cases = {
+        'water is leaking under my sink and spreading across the floor': (
+            'Plumbing', 'High', 'The example describes water leaking under a sink.',
+            'Spreading water may require prompt staff attention.',
+            ['Is water still actively leaking?', 'Is there visible damage?'],
+            ['Is water still actively leaking?', 'Is there visible damage?'],
+            'The extent and source of the leak are unknown.'),
+        'my sink is broken': (
+            'Plumbing', 'Undetermined', 'The example mentions a sink.',
+            'The example lacks enough detail to assess urgency.',
+            ['What is broken?', 'Is there any leaking?'],
+            ['What is broken about the sink?', 'Is there any leaking?'],
+            'The nature and severity of the issue are unknown.'),
+        'one kitchen cabinet door is loose': (
+            'General Maintenance', 'Normal', 'The example describes a cabinet door.',
+            'A loose cabinet door may be handled through normal staff review.',
+            ['Is the door at risk of falling?'],
+            ['How loose is the door?'],
+            'The example does not establish whether the door poses an immediate risk.'),
+        'there are sparks coming from my kitchen outlet': (
+            'Electrical', 'Urgent', 'The example describes sparks at an outlet.',
+            'Sparks indicate a potential electrical hazard requiring immediate staff attention.',
+            [], [], 'Staff must follow the applicable emergency procedures.'),
+    }
+    if key not in cases:
+        raise RuntimeError('Offline demo supports only the four listed example requests. Choose one of those or continue with manual review.')
+    category, priority, category_reason, priority_reason, missing, questions, uncertainty = cases[key]
+    candidate = {'category': category, 'priority': priority, 'category_reason': category_reason,
+        'priority_reason': priority_reason, 'category_excerpt': description, 'priority_excerpt': description,
+        'missing_information': missing, 'follow_up_questions': questions, 'uncertainty_note': uncertainty}
+    return apply_vague_priority(filter_risky_questions(validate_candidate(candidate, description), description), description)
+
 def analyze(description):
+    if os.environ.get('DEMO_MODE') == '1':
+        return offline_demo_candidate(description)
     provider = os.environ.get('AI_PROVIDER', 'openai').lower().strip()
     if provider not in ('openai', 'claude'):
         raise RuntimeError('Unsupported AI_PROVIDER. Choose openai or claude.')
@@ -175,6 +212,8 @@ class Handler(BaseHTTPRequestHandler):
     def send(self, status, content, content_type):
         self.send_response(status); self.send_header('Content-Type', content_type); self.send_header('Content-Length', str(len(content))); self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff'); self.end_headers(); self.wfile.write(content)
     def do_GET(self):
+        if self.path == '/config':
+            return self.send(200, json.dumps({'mode': 'offline-demo' if os.environ.get('DEMO_MODE') == '1' else 'live'}).encode(), 'application/json')
         files = {'/': ('index.html', 'text/html; charset=utf-8'), '/style.css': ('style.css', 'text/css; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8')}
         if self.path not in files:
             return self.send(404, b'Not found', 'text/plain')
@@ -198,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
             except RuntimeError as exc:
                 result = {'error': str(exc), 'status': 'Analysis failed'}
             result['risk'] = risk_flag(description)
+            result['mode'] = 'offline-demo' if os.environ.get('DEMO_MODE') == '1' else 'live'
             self.send(200, json.dumps(result).encode(), 'application/json')
         except (ValueError, json.JSONDecodeError):
             self.send(400, json.dumps({'error': 'Enter a request of 1–2,000 characters.'}).encode(), 'application/json')

@@ -8,15 +8,21 @@ Use **fictional text only**. Do not enter names, addresses, contact details, or 
 
 ## Run locally
 
-Prerequisites: Python 3.10 or newer and Git. No third-party Python packages are required. To get a fresh copy and start it:
+Prerequisites: Python 3.10 or newer and Git. No third-party Python packages are required. To get a fresh copy and start the offline demonstration:
 
 ```sh
 git clone https://github.com/clydecer/Apartment-Maintenance-Assistant.git
 cd Apartment-Maintenance-Assistant
-python3 app.py
+DEMO_MODE=1 python3 app.py
 ```
 
-Open `http://127.0.0.1:8000`. To use AI, set an OpenAI API key in your shell before starting; do not commit the key:
+On Windows PowerShell, use `$env:DEMO_MODE = "1"` followed by `python app.py` instead of the last command.
+
+Open `http://127.0.0.1:8000`, select a sample request, and choose **Load prepared example**. Offline mode uses four prepared results, not live AI, requires no API key or external provider call, and does not analyze arbitrary requests. An unrecognized request opens the manual-review path. Stop the app with Control-C. If Git is unavailable, choose **Code → Download ZIP** on GitHub, extract the archive, and open a terminal in the extracted folder.
+
+### Use live AI
+
+To use live AI, stop the offline app and set an OpenAI API key in your shell before starting; do not commit the key:
 
 On macOS with zsh, enter the key privately in the same terminal (the pasted key will not appear), then start the app:
 
@@ -27,7 +33,7 @@ python3 app.py
 
 Stop an already-running instance with Control-C before restarting it with a key. Never place the key in the repository or share it in chat.
 
-Optionally set `OPENAI_MODEL` to an available model supporting Chat Completions JSON mode; the default is `gpt-4o-mini`. Calls require network access and may incur charges. Without a key, the app demonstrates the failure and manual-review path; it does not simulate an AI result. Stop with Ctrl+C. The server binds to localhost only and is not intended for deployment.
+Optionally set `OPENAI_MODEL` to an available model supporting Chat Completions JSON mode; the default is `gpt-4o-mini`. Calls require network access and may incur charges. Without a key and without offline mode, the app demonstrates the failure and manual-review path. Stop with Ctrl+C. The server binds to localhost only and is not intended for deployment.
 
 ### Use Claude instead
 
@@ -46,10 +52,10 @@ The default Claude model is `claude-haiku-5-5`; set `CLAUDE_MODEL` to another su
 The app runs locally; there is no public deployment. The [local demonstration guide](docs/DEMO.md) includes normal, vague, hazard, review, and no-key failure paths.
 
 
-1. Enter `Water is leaking under my sink and spreading.` and select **Analyze request**. With a key, inspect the AI suggestion, reasons, excerpts and questions. Results vary and must be checked.
+1. In offline mode, select the leak example and choose **Load prepared example**. Inspect the prepared result and its source; it is not an AI response. In live mode, enter a fictional request and select **Analyze request**. Live results vary and must be checked.
 2. Edit the staff review fields and confirm. This records review only in the current page and sends nothing.
-3. Try `My sink is broken` and inspect uncertainty and missing information. Changing input clears the old suggestion.
-4. Try `There are sparks from the outlet`. A limited phrase check shows a notice even without AI. This list is not exhaustive.
+3. Select the `My sink is broken.` example and inspect the uncertainty and missing information. Changing input clears the old suggestion.
+4. Select the sparking-outlet example. A limited phrase check shows a notice even without AI. This list is not exhaustive.
 5. Run without a key to see failure and manual review.
 
 ## Architecture
@@ -62,7 +68,7 @@ Staff -> browser -> input checks -> AI adapter -> selected AI provider
                         -> staff edits -> confirm review
 ```
 
-The Python server hosts the interface locally and forwards fictional descriptions to the selected AI provider. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. If an excerpt does not match, the app makes at most one additional provider request asking for exact quotations; this may add cost and delay. If it still cannot verify the response, manual review remains available. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits. A narrow rule changes a Low or Normal priority to Undetermined for certain short vague requests, while displaying the model’s original priority; it does not detect all vague requests or lower High or Urgent.
+The Python server hosts the interface locally. In live mode it forwards fictional descriptions to the selected AI provider; offline mode loads prepared examples without a provider call. Current review state remains in browser memory. The validator checks required fields, approved labels, bounded lists, and literal excerpts. If an excerpt does not match, the app makes at most one additional provider request asking for exact quotations; this may add cost and delay. If it still cannot verify the response, manual review remains available. Matching text does not prove a reason is supported: staff must judge it. The original suggestion stays visible separately from edits. A narrow rule changes a Low or Normal priority to Undetermined for certain short vague requests, while displaying the model’s original priority; it does not detect all vague requests or lower High or Urgent.
 
 ## Tests
 
@@ -70,7 +76,7 @@ The Python server hosts the interface locally and forwards fictional description
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover boundaries, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). Live OpenAI examples have been observed; the latest hazard-question withholding change has only been tested with simulated responses. Claude has not been tested live.
+Tests cover boundaries, offline examples and labeling, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). Live OpenAI examples have been observed; the latest hazard-question withholding change has only been tested with simulated responses. Claude has not been tested live.
 
 ## Limitations and next steps
 
