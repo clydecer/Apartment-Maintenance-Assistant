@@ -39,6 +39,18 @@ class ValidationTests(unittest.TestCase):
   result=app.filter_risky_questions(app.validate_candidate(obj,S))
   self.assertEqual(result['questions_removed'], 1)
   self.assertEqual(result['missing_information'], ['Is there a burning smell?'])
+ def test_flagged_hazard_withholds_all_questions_without_changing_priority(self):
+  obj=candidate(); obj['priority']='Undetermined'; obj['missing_information']=['Have you tried to unplug anything?', 'Is there a burning smell?']; obj['follow_up_questions']=['Is the outlet still functioning?']
+  result=app.filter_risky_questions(obj, 'There are sparks coming from my kitchen outlet.')
+  self.assertEqual(result['missing_information'], [])
+  self.assertEqual(result['follow_up_questions'], [])
+  self.assertEqual(result['questions_removed'], 3)
+  self.assertTrue(result['questions_withheld_for_hazard'])
+  self.assertEqual(result['priority'], 'Undetermined')
+ def test_unflagged_hazard_coverage_remains_limited(self):
+  result=app.filter_risky_questions(candidate(), 'A cabinet door is loose.')
+  self.assertFalse(result['questions_withheld_for_hazard'])
+  self.assertTrue(result['follow_up_questions'])
  def test_unrelated_questions_remain(self):
   result=app.filter_risky_questions(app.validate_candidate(candidate(),S))
   self.assertEqual(result['questions_removed'], 0)
