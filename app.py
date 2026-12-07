@@ -70,19 +70,21 @@ def validate_candidate(data, source):
             raise InvalidCandidate('The response contained an invalid list.')
     return {key: data[key] for key in ('category', 'priority', 'category_reason', 'priority_reason', 'category_excerpt', 'priority_excerpt', 'missing_information', 'follow_up_questions', 'uncertainty_note')}
 
-def filter_risky_questions(candidate):
-    """Remove a narrow set of electrical-action questions; not a safety classifier."""
+def filter_risky_questions(candidate, description=""):
+    """Withhold questions on flagged hazards; otherwise filter limited electrical phrases."""
     candidate = candidate.copy()
     removed = 0
+    hazard = risk_flag(description)
     for field in ('missing_information', 'follow_up_questions'):
         kept = []
         for text in candidate[field]:
-            if BREAKER_ACTION.search(text) or OUTLET_ACTION.search(text):
+            if hazard or BREAKER_ACTION.search(text) or OUTLET_ACTION.search(text):
                 removed += 1
             else:
                 kept.append(text)
         candidate[field] = kept
     candidate['questions_removed'] = removed
+    candidate['questions_withheld_for_hazard'] = hazard
     return candidate
 
 def apply_vague_priority(candidate, description):
@@ -133,7 +135,7 @@ def analyze(description):
                 content = body['choices'][0]['message']['content']
             candidate = json.loads(content)
             try:
-                return apply_vague_priority(filter_risky_questions(validate_candidate(candidate, description)), description)
+                return apply_vague_priority(filter_risky_questions(validate_candidate(candidate, description), description), description)
             except InvalidExcerpt:
                 if attempt:
                     raise
