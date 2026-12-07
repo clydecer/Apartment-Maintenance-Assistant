@@ -50,3 +50,8 @@ A fresh clone of commit `ab2171eab34e71cd52bc9a4c1c4b2e200cb15c6f` ran all 26 au
 On December 6, 2026, a live OpenAI test of `There are sparks coming from my kitchen outlet.` displayed the independent danger notice and returned Electrical / Undetermined. The response included questions about whether anything had been unplugged and whether the outlet still functioned. This showed that filtering particular breaker and outlet-use phrases was insufficient; the model priority also did not reflect the possible hazard. No claim is made that the model output was safe or reliable.
 
 Afterward, the app was changed to withhold all AI-generated missing-information and follow-up questions when its limited danger rule matches, and to show a notice to follow emergency procedures regardless of the suggested priority. It does not change the AI's priority. In a simulated browser test, the danger and withholding notices appeared, the questions were not shown, and the Undetermined priority remained visible for staff review. Twenty-eight automated tests passed. The updated behavior has not yet been tested with a live model. The phrase-based danger rule may miss hazards, and the check does not filter explanations or assess all other unsafe content.
+
+
+## Final repository check
+
+A fresh checkout at commit `5f8e59547c5be3352e6b1d83147892c233c5dc38` passed all 28 automated tests. The earlier fresh checkout's no-key browser walkthrough confirmed local startup and manual fallback. The tests do not establish live model safety or accuracy.

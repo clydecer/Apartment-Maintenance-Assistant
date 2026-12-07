@@ -79,4 +79,4 @@ Tests cover boundaries, danger phrases, candidate validation, mocked endpoint re
 - This localhost demonstration lacks authentication, durable audit history, resident accounts, notifications, deployment and production privacy safeguards.
 - Interview a stakeholder, test a wider set of fictional requests, measure timing, and record real model observations before making claims.
 
-See [design and traceability](docs/DESIGN.md), [the demonstration guide](docs/DEMO.md), and [AI assistance](docs/AI_ASSISTANCE.md). Repository: https://github.com/clydecer/Apartment-Maintenance-Assistant
+See the [solution design report PDF](docs/Solution-Design-Report.pdf), [design and traceability](docs/DESIGN.md), [the demonstration guide](docs/DEMO.md), and [AI assistance](docs/AI_ASSISTANCE.md). Repository: https://github.com/clydecer/Apartment-Maintenance-Assistant
