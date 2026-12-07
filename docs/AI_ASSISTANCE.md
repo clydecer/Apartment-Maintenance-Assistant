@@ -1,6 +1,6 @@
 # AI assistance
 
-Codex assisted with the initial application, interface, tests, and documentation based on the Assignment 1 scenario and Assignment 2 design. The developer is responsible for reviewing code, design, test outcomes, provider terms, and claims before submission. Automated tests and manual observations should be recorded separately from proposed tests. No stakeholder interview is claimed. Selected OpenAI outputs were observed live; they are not evidence of overall model accuracy or safety. The design was revised to keep review state in browser memory and expose an explicit manual fallback when the model is unavailable.
+AI assisted with the initial application, interface, tests, and documentation based on the Assignment 1 scenario and Assignment 2 design. But I was responsible for reviewing code, design, test outcomes and the provider terms. Automated tests and manual observations should be recorded separately from proposed tests. No stakeholder interview is claimed. Selected OpenAI outputs were observed live; they aren't really evidence of overall model accuracy or safety. The design was revised to keep review state in browser memory and expose an explicit manual fallback when the model is unavailable.
 
 ## Material review and revisions
 
