@@ -6,9 +6,9 @@ The prototype ran locally without an API key. In a browser, a fictional request 
 
 The automated test command completed with 10 tests passing. The tests cover input limits, danger phrases, response validation, mocked local endpoint success and failure, and the AI adapter's request, timeout, malformed response, and unsupported-source behavior. The adapter tests use controlled responses and do not contact an AI provider.
 
-## Still to validate
+## Status after the November 27 tests
 
-A live model call was not run because no API key was configured. Test the live provider with clear, vague, and hazard-related fictional requests; assess the generated output, uncertainty, and follow-up questions; and record the model, date, response time, actual result, and limitations. Check stakeholder priority rules and usability. A phrase match or exact source excerpt does not prove safety or factual correctness. Never include personal data in the test evidence.
+No live model call had been run at that point because no API key was configured. Later live OpenAI observations appear below. Continue testing with fictional requests and record the model, date, response time, actual result, and limitations. Check stakeholder priority rules and usability. A phrase match or exact source excerpt does not prove safety or factual correctness. Never include personal data in the test evidence.
 
 
 ## Claude support
