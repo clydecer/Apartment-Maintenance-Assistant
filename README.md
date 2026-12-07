@@ -1,6 +1,6 @@
 # Apartment Maintenance Assistant
 
-An AI-assisted coursework prototype for property managers reviewing unclear maintenance requests. It suggests a category, priority, explanations, missing details and questions for a staff member to check and edit. This is a starting point, not a production maintenance or emergency system.
+An AI-assisted coursework prototype for property managers reviewing unclear maintenance requests. It suggests a category, priority, explanations, missing details and questions for a staff member to check and edit. This project is just a starting point, not a fully fleshed out production maintenance or emergency system.
 
 ## Privacy and safety
 
