@@ -8,18 +8,24 @@ Use **fictional text only**. Do not enter names, addresses, contact details, or 
 
 ## Run locally
 
-Prerequisite: Python 3.10 or newer. No third-party Python packages are required.
+Prerequisites: Python 3.10 or newer and Git. No third-party Python packages are required. To get a fresh copy and start it:
 
 ```sh
+git clone https://github.com/clydecer/Apartment-Maintenance-Assistant.git
+cd Apartment-Maintenance-Assistant
 python3 app.py
 ```
 
 Open `http://127.0.0.1:8000`. To use AI, set an OpenAI API key in your shell before starting; do not commit the key:
 
-```sh
-export OPENAI_API_KEY='your-key-here'
+On macOS with zsh, enter the key privately in the same terminal (the pasted key will not appear), then start the app:
+
+```zsh
+read -rs "OPENAI_API_KEY?Paste your OpenAI API key: "; export OPENAI_API_KEY
 python3 app.py
 ```
+
+Stop an already-running instance with Control-C before restarting it with a key. Never place the key in the repository or share it in chat.
 
 Optionally set `OPENAI_MODEL` to an available model supporting Chat Completions JSON mode; the default is `gpt-4o-mini`. Calls require network access and may incur charges. Without a key, the app demonstrates the failure and manual-review path; it does not simulate an AI result. Stop with Ctrl+C. The server binds to localhost only and is not intended for deployment.
 
@@ -36,6 +42,9 @@ python3 app.py
 The default Claude model is `claude-haiku-5-5`; set `CLAUDE_MODEL` to another supported model if necessary. OpenAI remains the default when `AI_PROVIDER` is not set. Claude output uses the same validation and staff review as OpenAI. Claude is an external provider and its live responses have not yet been tested in this project.
 
 ## Demonstration
+
+The app runs locally; there is no public deployment. The [local demonstration guide](docs/DEMO.md) includes normal, vague, hazard, review, and no-key failure paths.
+
 
 1. Enter `Water is leaking under my sink and spreading.` and select **Analyze request**. With a key, inspect the AI suggestion, reasons, excerpts and questions. Results vary and must be checked.
 2. Edit the staff review fields and confirm. This records review only in the current page and sends nothing.
@@ -61,7 +70,7 @@ The Python server hosts the interface locally and forwards fictional description
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover boundaries, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). Live provider calls have not yet been validated in this environment.
+Tests cover boundaries, danger phrases, candidate validation, mocked endpoint responses, and the AI adapter with controlled responses. A developer also walked through the manual fallback in a browser. See [validation notes](docs/VALIDATION.md). Live OpenAI examples have been observed; the latest hazard-question withholding change has only been tested with simulated responses. Claude has not been tested live.
 
 ## Limitations and next steps
 
